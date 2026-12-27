@@ -1,0 +1,44 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>suisAIbonsAI: media</title>
+<!-- README などの画像を作り直すためのページ。
+     gallery.html?trees=番号[.樹種[.樹形[.町]]],…&cols=4&size=480&zoom=1.2&gap=0
+     &bare=1 を付けると、葉のない冬の姿。&look=ink か &look=solid で、墨の絵や立体(省くと水彩)
+     gallery.html?film=番号.樹種.樹形.町&frames=48&cols=8&size=480   生まれて一年を過ごすまでの、こま送り -->
+<style>body { margin: 0; background: #d9e4e5; } canvas { display: block; }</style>
+<canvas id="sheet"></canvas>
+<script type="module">
+import { Stage } from '../src/stage.js';
+import { buildMesh } from '../src/mesh.js';
+import { grow } from '../src/grow.js';
+import { fromNumber, express } from '../src/genes.js';
+import { PLACES } from '../src/places.js';
+import { fromWeather } from '../src/day.js';
+
+const q = new URLSearchParams(location.search), number = (name, other) => Number(q.get(name) ?? other);
+const parse = (text) => { const [n, kind, style, place] = text.split('.'); return { sp: express(fromNumber(n, { kind: kind || undefined, style: style || undefined })), days: PLACES.find((p) => p.id === (place || 'tokyo')).days.map(fromWeather) }; };
+const cols = number('cols', 4), wide = number('size', 480), high = number('high', wide), zoom = number('zoom', 1.18), yaw = number('yaw', 0.25), pitch = number('pitch', 0.1), gap = number('gap', 0), looks = (q.get('look') ?? 'watercolor').split(',');
+let cells;
+if (q.has('film')) {
+  const { sp, days } = parse(q.get('film')), frames = number('frames', 48), { bounds } = buildMesh(grow(sp, days));
+  cells = Array.from({ length: frames }, (_, i) => () => {
+    const p = Math.min(1, i / (frames * 0.86)), now = p < 1 ? Math.max(0, (p - 0.3) / 0.7) * days.length : days.length;
+    return { mesh: buildMesh(grow(sp, days, now, Math.min(1, p / 0.36))), view: { yaw: yaw + (i / frames) * Math.PI * 2, pitch, zoom, bounds } };
+  });
+} else {
+  cells = q.get('trees').split(',').map((text) => () => { const { sp, days } = parse(text), mesh = buildMesh(grow(sp, days, q.has('bare') ? 0 : days.length)); return { mesh, view: { yaw, pitch, zoom, bounds: mesh.bounds } }; });
+}
+const sheet = document.getElementById('sheet'), small = Object.assign(document.createElement('canvas'), { width: wide * 2, height: high * 2 }), stage = new Stage(small), out = sheet.getContext('2d');
+sheet.width = cols * (wide + gap) - gap;
+sheet.height = Math.ceil(cells.length / cols) * (high + gap) - gap;
+out.fillStyle = '#f5f5f5';
+out.fillRect(0, 0, sheet.width, sheet.height);
+out.imageSmoothingQuality = 'high';
+cells.forEach((make, i) => {
+  const { mesh, view } = make(), handle = stage.upload(mesh);
+  stage.draw(handle, { ...view, look: looks[i % looks.length] });
+  out.drawImage(small, (i % cols) * (wide + gap), Math.floor(i / cols) * (high + gap), wide, high);
+  stage.release(handle);
+});
+document.title = 'ready';
+</script>

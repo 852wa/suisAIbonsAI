@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>水彩盆栽 suisAIbonsAI</title>
+<meta name="description" content="水彩や墨の盆栽を、ブラウザの中で次々に生み出すサイト。樹種12、樹形12。365日の天気が、木の形とにじみに残る。">
+<meta property="og:title" content="水彩盆栽 suisAIbonsAI">
+<meta property="og:description" content="水彩や墨の盆栽を、ブラウザの中で次々に生み出すサイト。 / Grow watercolour and ink bonsai in your browser.">
+<meta property="og:image" content="https://852wa.github.io/suisAIbonsAI/media/cover.png">
+<meta name="theme-color" content="#f5f5f5">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="media/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <header class="masthead">
+    <h1><span lang="ja">水彩盆栽</span> <small>suisAIbonsAI</small></h1>
+    <button id="language" class="plain" type="button"></button>
+  </header>
+
+  <section class="left">
+    <h2 data-t="kindTitle"></h2>
+    <div id="kinds" class="grid" role="group"></div>
+    <h2 data-t="styleTitle"></h2>
+    <div id="styles" class="grid" role="group"></div>
+    <h2 data-t="placeTitle"></h2>
+    <div id="places" class="grid" role="group"></div>
+  </section>
+
+  <section class="center">
+    <div class="bar">
+      <button id="another" class="primary" type="button" data-t="another"></button>
+      <label class="seed"><span data-t="seed"></span> <input id="seed" type="number" min="1" max="999999" inputmode="numeric"></label>
+      <button id="play" type="button"></button>
+      <button id="undo" type="button" data-t="undo"></button>
+      <span class="gap"></span>
+      <button id="reread" type="button" data-t="reread"></button>
+      <button id="save" type="button" data-t="save"></button>
+      <button id="open" type="button" data-t="open"></button>
+      <button id="picture" type="button" data-t="picture"></button>
+      <button id="film" type="button" data-t="film"></button>
+      <input id="file" type="file" accept=".glb,.json,model/gltf-binary,application/json" hidden>
+    </div>
+    <div id="stage" class="stage">
+      <canvas id="view" tabindex="0" role="img"></canvas>
+      <div id="ring" class="ring" hidden></div>
+      <p id="caption" class="caption"></p>
+      <div id="looks" class="looks" role="group"></div>
+      <div id="filming" class="filming" hidden><span id="filmed"></span><button id="cut" type="button" data-t="cut"></button></div>
+      <div id="card" class="card" hidden>
+        <div class="date">
+          <button id="previous" class="plain" type="button" data-label="previous">‹</button>
+          <h2 id="date"></h2>
+          <button id="next" class="plain" type="button" data-label="next">›</button>
+        </div>
+        <p id="record" class="record"></p>
+        <p id="trace" class="trace"></p>
+        <div id="sliders" class="sliders"></div>
+        <div id="mine" hidden>
+          <label for="note" data-t="note"></label>
+          <textarea id="note" rows="2" maxlength="400"></textarea>
+          <div class="row">
+            <button id="today" type="button" data-t="today"></button>
+            <button id="backup" type="button" data-t="backup"></button>
+            <button id="fresh" type="button" data-t="fresh"></button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <canvas id="ribbon" tabindex="0" role="application"></canvas>
+    <div class="foot"><p id="status" class="status" role="status"></p><a href="#about" data-t="about"></a></div>
+  </section>
+
+  <section class="right">
+    <div class="tabs" role="group">
+      <button id="tab-children" type="button" data-t="children"></button>
+      <button id="tab-places" type="button" data-t="elsewhere"></button>
+    </div>
+    <div id="thumbs" class="thumbs"></div>
+    <div id="breeding">
+      <label class="range"><span data-t="change"></span><input id="change" type="range" min="0" max="1" step="any" value="0.5"></label>
+      <p id="partner" class="partner"></p>
+      <button id="again" type="button" data-t="again"></button>
+    </div>
+    <div class="shelfhead"><h2 data-t="shelf"></h2><button id="keep" type="button" data-t="keep"></button></div>
+    <div id="shelf" class="thumbs shelf"></div>
+  </section>
+</main>
+
+<section class="notes" id="about">
+  <div class="columns">
+    <div><h3 data-t="birthTitle"></h3><p data-t="birthText"></p></div>
+    <div><h3 data-t="growTitle"></h3><p data-t="growText"></p></div>
+    <div><h3 data-t="readTitle"></h3><p data-t="readText"></p></div>
+    <div><h3 data-t="bendTitle"></h3><p data-t="bendText"></p></div>
+    <div><h3 data-t="paintTitle"></h3><p data-t="paintText"></p></div>
+  </div>
+  <h3 data-t="keyTitle"></h3>
+  <dl id="key" class="key"></dl>
+  <footer>
+    <p><span data-t="weather"></span> <a href="https://open-meteo.com/">Weather data by Open-Meteo.com</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>)</p>
+    <p data-t="privacy"></p>
+    <p><a href="https://github.com/852wa/suisAIbonsAI">GitHub</a></p>
+  </footer>
+</section>
+<dialog id="movie">
+  <video id="reel" controls loop muted playsinline></video>
+  <div class="row">
+    <button id="keepmovie" class="primary" type="button" data-t="keepMovie"></button>
+    <button id="post" type="button" data-t="post"></button>
+    <button id="closemovie" class="plain" type="button" data-t="close"></button>
+  </div>
+  <p id="movienote" role="status"></p>
+</dialog>
+<script type="module" src="src/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,146 @@
+/* 画面は白と黒と灰色だけ。色は、絵の中にだけある。 */
+:root {
+  --paper: #f5f5f5;
+  --ink: #1c1c1c;
+  --soft: #5f5f5f;
+  --line: rgba(0, 0, 0, .17);
+  --mark: #d2d2d2;
+  --mincho: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", "Noto Serif CJK JP", serif;
+  --gothic: "Hiragino Sans", "Yu Gothic UI", "Noto Sans JP", "Noto Sans CJK JP", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 13px/1.7 var(--gothic); }
+h1, h2, h3, p, dl, dd { margin: 0; }
+h2 { font: 600 12px/1.6 var(--gothic); }
+a { color: inherit; text-underline-offset: .2em; }
+
+main {
+  display: grid;
+  grid-template: "head center right" auto "left center right" minmax(0, 1fr) / 252px minmax(0, 1fr) 250px;
+  column-gap: 22px;
+  height: 100vh;
+  min-height: 680px;
+  padding: 18px 22px 10px;
+}
+.masthead { grid-area: head; display: grid; grid-template-columns: 1fr auto; align-items: start; margin-bottom: 18px; }
+h1 { font: 600 37px/1.1 var(--mincho); letter-spacing: .04em; }
+h1 small { display: block; margin-top: 8px; font: 600 15px/1 var(--gothic); letter-spacing: .09em; }
+
+button {
+  font: 600 12px/1.4 var(--gothic); color: var(--ink); background: none;
+  border: 1px solid var(--ink); border-radius: 2px; padding: 6px 9px; cursor: pointer; white-space: nowrap;
+}
+button:hover:not(:disabled) { background: rgba(0, 0, 0, .07); }
+button.primary, button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+button.primary { padding: 8px 16px; font-size: 13.5px; }
+button.primary:hover:not(:disabled) { background: #000; }
+button[aria-pressed="true"]:hover:not(:disabled) { background: var(--ink); }
+button:disabled { opacity: .35; cursor: default; }
+button.plain { border-color: transparent; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+input[type="range"] { width: 100%; height: 20px; margin: 0; accent-color: var(--ink); }
+input[type="number"], textarea {
+  font: 500 14px/1.5 var(--gothic); color: var(--ink); background: #fff;
+  border: 1px solid var(--line); border-radius: 2px; padding: 4px 7px;
+}
+
+.left { grid-area: left; overflow-y: auto; scrollbar-width: thin; padding-right: 6px; }
+.grid { display: grid; grid-template-columns: repeat(3, 1fr); margin: 3px 0 13px; border-top: 1px solid var(--line); }
+.grid button { border: 0; border-bottom: 1px solid var(--line); border-radius: 0; padding: 4px; text-align: left; overflow: hidden; text-overflow: ellipsis; }
+.grid button[data-now] { box-shadow: inset 0 -2px var(--ink); }
+.grid button[data-id="opened"] { grid-column: 1 / -1; }
+
+.center { grid-area: center; display: flex; flex-direction: column; min-width: 0; }
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 10px; }
+.bar .gap { flex: 1; }
+.seed { display: flex; align-items: center; gap: 6px; margin: 0 6px; font-weight: 600; font-size: 12px; }
+.seed input { width: 84px; }
+.stage { position: relative; flex: 1; min-height: 0; background: #e9e9e9; }
+.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+.ring { position: absolute; left: 0; top: 0; width: 46px; height: 46px; margin: -23px; border: 2.5px solid var(--ink); border-radius: 50%; box-shadow: 0 0 0 2px #fff, inset 0 0 0 2px #fff; pointer-events: none; }
+.caption { position: absolute; left: 16px; bottom: 10px; font: 500 17px/1.5 var(--mincho); pointer-events: none; }
+/* 描きかた。舞台の左上に、下線だけの小さな見出しとして置く */
+.looks { position: absolute; left: 12px; top: 10px; display: flex; gap: 2px; }
+.looks button { border: 0; border-bottom: 2px solid transparent; border-radius: 0; padding: 3px 8px; font: 500 15px/1.5 var(--mincho); }
+.looks button[aria-pressed="true"] { background: none; color: var(--ink); border-bottom-color: var(--ink); }
+.looks button[aria-pressed="true"]:hover:not(:disabled) { background: rgba(0, 0, 0, .07); }
+/* 録画中の知らせと、できた動画 */
+.filming { position: absolute; left: 50%; top: 10px; transform: translateX(-50%); display: flex; align-items: center; gap: 12px; padding: 5px 6px 5px 14px; background: rgba(250, 250, 250, .94); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+[inert] { opacity: .45; }
+.stage canvas[inert] { opacity: 1; }
+dialog { border: 0; border-radius: 2px; padding: 16px; width: min(720px, calc(100vw - 28px)); background: var(--paper); color: var(--ink); }
+dialog::backdrop { background: rgba(0, 0, 0, .55); }
+dialog video { display: block; width: 100%; max-height: 64vh; background: #e9e9e9; }
+dialog .row { margin-top: 12px; }
+dialog .row .plain { margin-left: auto; }
+dialog p { margin-top: 8px; min-height: 1.7em; }
+#ribbon { display: block; width: 100%; margin-top: 8px; touch-action: none; cursor: crosshair; }
+.foot { display: flex; justify-content: space-between; gap: 16px; font-size: 12.5px; }
+.foot a { white-space: nowrap; }
+.status { min-height: 1.7em; }
+
+.card { position: absolute; top: 12px; right: 12px; width: 236px; padding: 8px 14px 12px; background: rgba(250, 250, 250, .94); }
+.date { display: flex; align-items: center; justify-content: space-between; }
+.date h2 { font: 600 19px/1.4 var(--mincho); background: linear-gradient(transparent 62%, var(--mark) 62%); padding: 0 6px; }
+.date button { font-size: 19px; line-height: 1; padding: 3px 10px 5px; }
+.record { font-size: 11px; color: var(--soft); text-align: center; font-variant-numeric: tabular-nums; }
+.trace { min-height: 3.4em; margin: 3px 0 5px; font: 500 13px/1.7 var(--mincho); }
+.sliders { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 1px 10px; font-size: 12px; }
+#mine label { display: block; margin-top: 6px; font-weight: 600; font-size: 12px; }
+textarea { display: block; width: 100%; margin: 2px 0 8px; resize: vertical; }
+.row { display: flex; flex-wrap: wrap; gap: 5px; }
+
+.right { grid-area: right; overflow-y: auto; scrollbar-width: thin; }
+.tabs { display: grid; grid-template-columns: 1fr 1fr; margin-bottom: 8px; }
+.tabs button { border-radius: 0; }
+.tabs button + button { border-left: 0; }
+.thumbs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.thumbs button { position: relative; border: 0; padding: 0; background: #e9e9e9; overflow: hidden; }
+.thumbs canvas { display: block; width: 100%; aspect-ratio: 1; }
+.thumbs button:hover, .thumbs button:focus-visible { outline: 2px solid var(--ink); outline-offset: 0; }
+.thumbs span { display: block; background: var(--paper); font: 600 13px/1.6 var(--mincho); text-align: left; }
+#breeding { margin-top: 8px; }
+.range { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 10px; font-size: 12px; }
+.partner { font-size: 12px; min-height: 1.7em; margin: 2px 0 6px; }
+#again { width: 100%; }
+.shelfhead { display: flex; align-items: center; justify-content: space-between; margin: 16px 0 8px; padding-top: 10px; border-top: 1px solid var(--line); }
+.shelf { grid-template-columns: repeat(3, 1fr); }
+.shelf > div { position: relative; }
+.shelf > div > button:first-child { display: block; width: 100%; }
+.shelf .row { display: grid; grid-template-columns: 1fr auto; gap: 0; }
+.shelf .row button { background: none; padding: 2px 4px; font-size: 11px; }
+.shelf .row button[aria-pressed="true"] { background: var(--ink); }
+.empty { grid-column: 1 / -1; font-size: 12px; color: var(--soft); }
+
+.notes { max-width: 1240px; margin: 0 auto; padding: 44px 26px 50px; }
+.notes h3 { font: 600 19px/1.6 var(--mincho); margin-bottom: 4px; }
+.notes p, .notes dd { font-size: 13.5px; }
+.columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 26px; margin-bottom: 40px; }
+.key { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px 22px; margin: 10px 0 40px; }
+.key dt { font: 600 15px/1.6 var(--mincho); border-top: 1px solid var(--ink); padding-top: 6px; }
+footer { border-top: 1px solid var(--line); padding-top: 14px; }
+footer p { font-size: 12.5px; }
+
+@media (max-width: 1080px) {
+  main { grid-template: "head right" auto "center center" auto "left right" auto / 1fr 1fr; height: auto; row-gap: 14px; padding: 14px; }
+  .masthead { grid-column: 1 / -1; }
+  .stage { flex: none; height: min(68vh, 130vw); }
+  .left, .right { overflow: visible; }
+}
+@media (max-width: 680px) {
+  main { display: flex; flex-direction: column; }
+  .center { order: 1; }
+  .right { order: 2; }
+  .left { order: 3; padding-right: 0; }
+  button { padding: 9px 11px; }
+  .bar .gap { display: none; }
+  .stage { order: -1; height: 116vw; margin: 0 -14px 10px; }
+  .card { left: 0; right: 0; top: auto; bottom: 0; width: auto; }
+  .trace { min-height: 0; }
+  .caption { bottom: auto; top: 8px; }
+  .looks { left: 6px; top: 38px; }
+  .looks button { padding: 7px 10px; }
+  .thumbs { grid-template-columns: repeat(4, 1fr); }
+  input[type="range"] { height: 30px; }
+}
