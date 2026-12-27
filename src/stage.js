@@ -130,7 +130,7 @@ export class Stage {
   }
 
   /**
-   * @param view  { yaw, pitch, zoom, bounds, look, soak }  bounds は画面に収める範囲。look は描きかた(brush.js の LOOKS)
+   * @param view  { yaw, pitch, zoom, bounds, look, soak, ratio }  bounds は画面に収める範囲。look は描きかた(brush.js の LOOKS)。ratio は紙の目の細かさ(省けば画面に合わせる)
    * @param area  [x, y, 幅, 高さ](画素)。省くと全体
    */
   draw(handle, view, area = [0, 0, this.canvas.width, this.canvas.height]) {
@@ -161,7 +161,7 @@ export class Stage {
     const painted = view.look && view.look !== 'solid';
     if (painted) {
       this.brush ??= new Brush(gl);
-      const ratio = this.canvas.width / (this.canvas.clientWidth || this.canvas.width);
+      const ratio = view.ratio ?? this.canvas.width / (this.canvas.clientWidth || this.canvas.width);
       this.brush.draw({ look: view.look, soak: view.soak, area, matrix, sun, eye, light: LIGHT, floorY, radius, away, shadow: this.depth, ratio }, () => this.triangles(handle), () => this.triangles(this.floor));
     } else this.solid({ handle, area, matrix, sun, eye, floorY, radius });
     if (handle.marked) this.mark(handle, matrix, area, painted);

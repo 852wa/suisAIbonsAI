@@ -503,10 +503,10 @@ function setupCard() {
 
 // --- 標本 ---------------------------------------------------------------------------------
 
-function download(blob, extension) {
+function download(blob, extension, part = '') {
   const link = document.createElement('a');
   link.href = URL.createObjectURL(blob);
-  link.download = `suisaibonsai-${kindOf(state.genes)}-${express(state.genes).style}-${state.place}.${extension}`;
+  link.download = `suisaibonsai-${kindOf(state.genes)}-${express(state.genes).style}-${state.place}${part}.${extension}`;
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 10000);
 }
@@ -557,26 +557,44 @@ function savePicture() {
 // --- 動画 -----------------------------------------------------------------------------------
 
 const MOVIE = { fps: 30, grow: 8, rest: 2.5 };                       // 育つ秒数と、育ちきって水がしみていく秒数
+const SHAPES = { '16:9': [1920, 1080], '1:1': [1080, 1080], '9:16': [1080, 1920] };
 let filming = null, reel = null;                                    // 録画中の合図と、できた動画
 const tick = () => new Promise((done) => requestAnimationFrame(done));
 
-/** いま見えている設定のまま、生まれる場面をもう一度流し、1コマずつ録画する */
-async function film() {
+function showShapes(open) {
+  const menu = $('shapes'), button = $('film');
+  menu.hidden = !open;
+  button.setAttribute('aria-expanded', open);
+  if (open) menu.classList.toggle('fromleft', button.getBoundingClientRect().right - $('stage').getBoundingClientRect().left < menu.offsetWidth);
+}
+function fillShapes() {
+  $('shapes').replaceChildren(...Object.entries(SHAPES).map(([shape, [w, h]]) => {
+    const button = Object.assign(document.createElement('button'), { type: 'button' }), icon = document.createElement('i'), k = 32 / Math.max(w, h, 1500);
+    Object.assign(icon.style, { width: `${w * k}px`, height: `${h * k}px` });
+    button.append(icon, t().shapes[shape]);
+    button.onclick = () => { showShapes(false); film(shape); };
+    return button;
+  }));
+}
+
+/** いま見えている設定のまま、生まれる場面をもう一度流し、1コマずつ録画する。shape は SHAPES のどれか */
+async function film(shape) {
   if (filming) return;
   stop();
   const run = filming = { cut: false }, canvas = $('view'), { fps, grow: growing, rest } = MOVIE, total = state.days.length, { selected } = state;
-  const [most, least] = matchMedia('(max-width: 680px)').matches ? [1080, 1080] : [1600, 1200];
-  const k = Math.min(Math.max(most, least) / Math.max(canvas.width, canvas.height), Math.min(most, least) / Math.min(canvas.width, canvas.height));
-  const even = (v) => Math.round((v * k) / 2) * 2, board = Object.assign(document.createElement('canvas'), { width: even(canvas.width), height: even(canvas.height) });
+  const [width, height] = SHAPES[shape], short = Math.min(width, height), ratio = short / 640;
+  const board = Object.assign(document.createElement('canvas'), { width, height, className: 'board' });
   const ink = board.getContext('2d', { alpha: false }), others = document.querySelectorAll('.masthead, .left, .right, .bar, .foot, #ribbon, #looks, #view');
   let recorder = null, blob = null;
   state.selected = -1;
   others.forEach((element) => { element.inert = true; });
   $('filmed').textContent = t().filming(0);
   $('filming').hidden = false;
+  $('ring').hidden = true;
   try {
     recorder = await openRecorder(board, fps);
-    Object.assign(canvas, { width: board.width, height: board.height });
+    Object.assign(canvas, { width, height });
+    $('filming').before(board);
     const frames = Math.round((growing + rest) * fps), began = performance.now();
     for (let i = 0; i < frames && !run.cut; i++) {
       do await tick(); while (performance.now() - began < (i * 1000) / fps - 5);
@@ -586,11 +604,11 @@ async function film() {
       view.soak = 0.55 + 0.45 * clamp((i / fps - growing) / (rest * 0.7));
       if (i <= growing * fps) rebuild();
       view.bounds = view.goal;
-      paint();
+      stage.draw(handle, { ...view, ratio });
       ink.drawImage(canvas, 0, 0);
-      ink.font = `500 ${Math.round(board.height * 0.028)}px "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif`;
+      ink.font = `500 ${Math.round(short * 0.032)}px "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif`;
       ink.fillStyle = '#1c1c1c';
-      ink.fillText($('caption').textContent, board.height * 0.03, board.height * 0.965);
+      ink.fillText($('caption').textContent, short * 0.04, height - short * 0.045);
       await recorder.add(i);
       $('filmed').textContent = t().filming(Math.round((100 * (i + 1)) / frames));
     }
@@ -600,17 +618,18 @@ async function film() {
     say(t().noMovie);
   }
   filming = null;
+  board.remove();
   state.selected = selected;
   others.forEach((element) => { element.inert = false; });
   $('filming').hidden = true;
   stop();
   resize();
-  if (blob) showMovie(blob);
+  if (blob) showMovie(blob, shape);
 }
 
-function showMovie(blob) {
+function showMovie(blob, shape) {
   const mp4 = blob.type === 'video/mp4', link = `${SITE}${view.look === LOOKS[0] ? '' : `?look=${view.look}`}#${encode(state.genes)}`;
-  reel = { blob, saved: false, link, extension: mp4 ? 'mp4' : 'webm', text: t().postText(t().kinds[kindOf(state.genes)], t().styles[express(state.genes).style]) };
+  reel = { blob, shape, saved: false, link, extension: mp4 ? 'mp4' : 'webm', text: t().postText(t().kinds[kindOf(state.genes)], t().styles[express(state.genes).style]) };
   $('reel').src = URL.createObjectURL(blob);
   $('post').disabled = !mp4;
   $('movienote').textContent = mp4 ? '' : t().webmNote;
@@ -619,7 +638,7 @@ function showMovie(blob) {
 }
 
 function keepMovie() {
-  download(reel.blob, reel.extension);
+  download(reel.blob, reel.extension, `-${reel.shape.replace(':', 'x')}`);
   reel.saved = true;
 }
 
@@ -703,6 +722,7 @@ function speak() {
   }));
   showPlaces();
   showForms();
+  fillShapes();
   setLook(view.look);
   $('looks').setAttribute('aria-label', t().lookLabel);
   say(t().hint);
@@ -750,7 +770,8 @@ function start() {
   $('open').onclick = () => $('file').click();
   $('file').onchange = () => { openFile($('file').files[0]); $('file').value = ''; };
   $('picture').onclick = savePicture;
-  $('film').onclick = film;
+  $('film').onclick = () => showShapes($('shapes').hidden);
+  addEventListener('pointerdown', (event) => { if (!event.target.closest?.('.choose')) showShapes(false); });
   $('cut').onclick = () => { if (filming) filming.cut = true; };
   $('keepmovie').onclick = keepMovie;
   $('post').onclick = postMovie;
@@ -764,6 +785,7 @@ function start() {
   addEventListener('dragover', (event) => event.preventDefault());
   addEventListener('drop', (event) => { event.preventDefault(); openFile(event.dataTransfer.files[0]); });
   addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && !$('shapes').hidden) { showShapes(false); $('film').focus(); }
     if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'z' && event.target.tagName !== 'TEXTAREA') { event.preventDefault(); undo(); }
   });
   drawThumbs();

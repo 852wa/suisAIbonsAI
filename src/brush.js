@@ -223,7 +223,7 @@ export class Brush {
   /** @param soak にじみの進みぐあい 0〜1 */
   draw({ look, soak = 1, area, matrix, sun, eye, light, floorY, radius, away, shadow, ratio }, tree, floor) {
     const gl = this.gl, [x, y, w, h] = area, sheet = this.sheet(w, h), ink = look === 'ink' ? 1 : 0;
-    const unit = Math.max(0.5, h / 720), grain = [w / PAPER / Math.max(1, ratio), h / PAPER / Math.max(1, ratio)];
+    const unit = Math.max(0.5, Math.min(h, w * 1.2) / 720), grain = [w / PAPER / Math.max(1, ratio), h / PAPER / Math.max(1, ratio)];
     const { lay, cast, soak: wetting, bleed, rest } = this.programs;
 
     // 1. 写しとる

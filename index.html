@@ -40,7 +40,10 @@
       <button id="save" type="button" data-t="save"></button>
       <button id="open" type="button" data-t="open"></button>
       <button id="picture" type="button" data-t="picture"></button>
-      <button id="film" type="button" data-t="film"></button>
+      <span class="choose">
+        <button id="film" type="button" aria-expanded="false" aria-controls="shapes" data-t="film"></button>
+        <span id="shapes" class="shapes" role="group" data-label="shapeLabel" hidden></span>
+      </span>
       <input id="file" type="file" accept=".glb,.json,model/gltf-binary,application/json" hidden>
     </div>
     <div id="stage" class="stage">

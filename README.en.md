@@ -37,7 +37,7 @@ Left to right: Singapore and Cairo in ink, then Singapore and Cairo in watercolo
 - **Bend.** Pull a leaf longer and that day turns out to have been rainy. Sweep it sideways and it was windy. Edit the shape and the past changes.
 - **Paint.** Switch between Watercolour, Ink and Solid. The brush stays dry while you turn the tree; when it stops, water soaks into the paper.
 - **Keep a diary.** "My days" starts from a bare tree and adds one bud a day. After 365 days you have a bonsai of your year.
-- **Film.** "Video (MP4)" replays the growth of the tree you are looking at and records it. You get a clip of about 10 seconds and can go straight on to posting it to X.
+- **Film.** Press "Video (MP4)" and choose wide (16:9), square (1:1) or tall (9:16). The growth of the tree you are looking at is replayed and recorded. You get a clip of about 10 seconds and can go straight on to posting it to X.
 - **Take it with you.** GLB files open in Blender and other 3D software. PNG export is included.
 
 ![The app](media/screen.jpg)
